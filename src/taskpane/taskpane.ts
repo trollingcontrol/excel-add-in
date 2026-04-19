@@ -1,35 +1,26 @@
-/*
- * Copyright (c) Microsoft Corporation. All rights reserved. Licensed under the MIT license.
- * See LICENSE in the project root for license information.
- */
+import { getFactorialMode, setFactorialMode } from "../util";
 
-/* global console, document, Excel, Office */
-
-// The initialize function must be run each time a new page is loaded
-Office.onReady(() => {
-  document.getElementById("sideload-msg").style.display = "none";
-  document.getElementById("app-body").style.display = "flex";
-  document.getElementById("run").onclick = run;
+Office.onReady((info) => {
+  const factorialMode = getFactorialMode();
+  (document.getElementById(factorialMode) as HTMLInputElement).checked = true;
 });
 
-export async function run() {
-  try {
-    await Excel.run(async (context) => {
-      /**
-       * Insert your Excel code here
-       */
-      const range = context.workbook.getSelectedRange();
+const radioButtons = document.querySelectorAll<HTMLInputElement>('input[name="layout_mode"]');
+type LayoutMode = 'row' | 'column';
 
-      // Read the range address
-      range.load("address");
+radioButtons.forEach(radio => {
+  radio.addEventListener('change', async (event: Event) => {
+    const target = event.target as HTMLInputElement;
+    const selectedMode = target.value as LayoutMode;
+    await handleModeChange(selectedMode);
+  });
+});
 
-      // Update the fill color
-      range.format.fill.color = "yellow";
-
-      await context.sync();
-      console.log(`The range address was ${range.address}.`);
-    });
-  } catch (error) {
-    console.error(error);
-  }
+async function handleModeChange(mode: LayoutMode) {
+  setFactorialMode(mode);
+  await Excel.run(async (context: any) => {
+    const application = context.workbook.application;
+    application.calculate("Full");
+    await context.sync();
+  });
 }
