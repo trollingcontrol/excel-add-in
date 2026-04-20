@@ -4,7 +4,7 @@
  * Calculates the factorial of a number and returns an array with the intermediate results for each step of the calculation.
  * @customfunction
  * @param n Number to calculate the factorial of
- * @returns {string[][]} An array of arrays, where each inner array contains the intermediate result of the factorial calculation at each step.
+ * @returns {string[][]} A row or a column of calculated factorials.
  */
 export function factorialRow(n: number): string[][] {
   const result: bigint[] = [ 1n ];
